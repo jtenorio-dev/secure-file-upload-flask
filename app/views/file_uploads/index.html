@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Secure File Upload{% endblock %}
+
+{% block content %}
+<main>
+	<form action="{{ url_for('file_upload.upload') }}" method="post" enctype="multipart/form-data" class="container-md my-3 mx-auto">
+		{% if error %}
+			<div class="alert alert-danger" role="alert">
+				{{ error }}
+			</div>
+		{% endif %}
+		<div class="input-group mb-3">
+			<input type="file" class="form-control" name="file">
+		</div>	
+		<input type="submit" class="btn btn-success btn-block" value="Upload">
+	</form>
+	<div class="container-md">
+		<h3 class="h3">Files Uploaded</h3>
+		<div class="list-group">
+			{% for file in files %}
+				<a href="/download/{{ file.file_name }}" class="list-group-item list-group-item-action">{{ file.file_name }}</a>
+			{% endfor %}
+		</div>
+
+		{% if pagination.has_next %}
+		<nav aria-label="Page navigation example">
+			<ul class="pagination justify-content-end my-3">
+				<li class="page-item {{ '' if pagination.has_prev else 'disabled'}}">
+					<a class="page-link" href="{{ url_for('file_upload.index', page=pagination.prev_num, per_page=pagination.per_page, _external=True) }}" aria-label="Previous">
+						<span aria-hidden="true">&laquo;</span>
+					</a>
+				</li>
+				{% for idx in range(0, pagination.pages) %}
+					<li class="page-item"><a class="page-link {{ 'active' if pagination.page == idx +1 else ''}}" href="{{ url_for('file_upload.index', page=pagination.next_num, per_page=pagination.per_page, _external=True) }}">{{ pagination.page }}</a></li>
+				{% endfor %}
+				<li class="page-item {{ '' if pagination.has_next else 'disabled'}}">
+					<a class="page-link" href="{{ url_for('file_upload.index', page=pagination.next_num, per_page=pagination.per_page, _external=True) }}" aria-label="Next">
+						<span aria-hidden="true">&raquo;</span>
+					</a>
+				</li>
+			</ul>
+		</nav>
+		{% endif %}
+
+	</div>
+</main>
+{% endblock %}
